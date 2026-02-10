@@ -1,0 +1,232 @@
+import React, { useState, useEffect } from 'react';
+import { Fingerprint, CheckCircle2, AlertCircle, Lock, Info, ChevronRight, UserCheck } from 'lucide-react';
+
+const App = () => {
+  const [step, setStep] = useState('welcome'); // welcome, authenticate, voting, success
+  const [voterName, setVoterName] = useState('');
+  const [isAuthenticating, setIsAuthenticating] = useState(false);
+  const [selectedParty, setSelectedParty] = useState(null);
+  const [voteConfirmed, setVoteConfirmed] = useState(false);
+
+  // Simulation Data for 2026 Landscape
+  const parties = [
+    { id: 1, name: "Bangladesh Nationalist Party (BNP)", symbol: "🌾", symbolTitle: "Sheaf of Paddy", color: "bg-green-700" },
+    { id: 2, name: "Bangladesh Jamaat-e-Islami", symbol: "⚖️", symbolTitle: "Scales", color: "bg-green-900" },
+    { id: 3, name: "National Citizen Party (NCP)", symbol: "📢", symbolTitle: "Loudspeaker", color: "bg-blue-600" },
+    { id: 4, name: "Gono Odhikar Parishad", symbol: "🚚", symbolTitle: "Truck", color: "bg-yellow-600" },
+    { id: 5, name: "Amar Bangladesh Party (AB Party)", symbol: "🦅", symbolTitle: "Eagle", color: "bg-red-700" },
+    { id: 6, name: "Jatiya Party (Ershad)", symbol: "🚜", symbolTitle: "Plough", color: "bg-gray-700" },
+  ];
+
+  const handleAuth = () => {
+    setIsAuthenticating(true);
+    // Simulate biometric processing delay
+    setTimeout(() => {
+      setIsAuthenticating(false);
+      setStep('voting');
+    }, 2000);
+  };
+
+  const castVote = (party) => {
+    setSelectedParty(party);
+  };
+
+  const confirmFinalVote = () => {
+    setVoteConfirmed(true);
+    setTimeout(() => {
+      setStep('success');
+    }, 1500);
+  };
+
+  // Welcome Screen
+  if (step === 'welcome') {
+    return (
+      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-6 font-sans">
+        <div className="max-w-md w-full bg-white rounded-3xl shadow-xl p-8 text-center border border-slate-200">
+          <div className="w-20 h-20 bg-green-600 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
+            <UserCheck className="text-white w-10 h-10" />
+          </div>
+          <h1 className="text-2xl font-bold text-slate-800 mb-2">Digital Voting Demo</h1>
+          <p className="text-slate-500 mb-8">13th Parliamentary Election & Referendum 2026</p>
+          
+          <div className="space-y-4">
+            <div className="text-left">
+              <label className="text-sm font-semibold text-slate-600 ml-1">Voter Identification Number</label>
+              <input 
+                type="text" 
+                placeholder="Enter 10 or 17 digit NID" 
+                className="w-full mt-1 px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-green-500 outline-none transition-all"
+              />
+            </div>
+            <button 
+              onClick={() => setStep('authenticate')}
+              className="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-4 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2"
+            >
+              Verify Identity <ChevronRight size={20} />
+            </button>
+          </div>
+          <p className="mt-6 text-xs text-slate-400">Secure Biometric Verification Required</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Authentication Screen
+  if (step === 'authenticate') {
+    return (
+      <div className="min-h-screen bg-slate-900 flex flex-col items-center justify-center p-6 text-white">
+        <div className="max-w-md w-full text-center">
+          <h2 className="text-2xl font-bold mb-2">Biometric Verification</h2>
+          <p className="text-slate-400 mb-12">Please place your thumb on the scanner below</p>
+          
+          <div 
+            onClick={!isAuthenticating ? handleAuth : null}
+            className={`relative w-48 h-48 mx-auto rounded-full flex items-center justify-center cursor-pointer transition-all duration-500 ${isAuthenticating ? 'scale-110' : 'hover:scale-105'}`}
+          >
+            {/* Pulsing rings */}
+            <div className={`absolute inset-0 rounded-full border-4 border-green-500/30 ${isAuthenticating ? 'animate-ping' : ''}`}></div>
+            <div className="absolute inset-4 rounded-full border-2 border-green-500/50"></div>
+            
+            <div className={`z-10 w-32 h-32 bg-slate-800 rounded-2xl flex items-center justify-center border-2 ${isAuthenticating ? 'border-green-400 shadow-[0_0_30px_rgba(74,222,128,0.5)]' : 'border-slate-700'}`}>
+              <Fingerprint size={80} className={`${isAuthenticating ? 'text-green-400' : 'text-slate-500'} transition-colors duration-500`} />
+            </div>
+
+            {/* Scanning Line */}
+            {isAuthenticating && (
+              <div className="absolute top-0 left-0 w-full h-1 bg-green-400 shadow-[0_0_15px_green] animate-[scan_2s_ease-in-out_infinite] z-20 rounded-full"></div>
+            )}
+          </div>
+
+          <div className="mt-12 h-8">
+            {isAuthenticating ? (
+              <p className="text-green-400 font-mono animate-pulse">MATCHING FINGERPRINT...</p>
+            ) : (
+              <p className="text-slate-500 italic">Ready for input</p>
+            )}
+          </div>
+
+          <div className="mt-16 grid grid-cols-2 gap-4 text-xs text-slate-500 uppercase tracking-widest">
+            <div className="flex items-center gap-2 justify-center"><Lock size={14}/> Secure</div>
+            <div className="flex items-center gap-2 justify-center"><Info size={14}/> Encrypted</div>
+          </div>
+        </div>
+
+        <style>{`
+          @keyframes scan {
+            0% { transform: translateY(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(192px); opacity: 0; }
+          }
+        `}</style>
+      </div>
+    );
+  }
+
+  // Voting Ballot Screen
+  if (step === 'voting') {
+    return (
+      <div className="min-h-screen bg-slate-100 pb-24">
+        {/* Header */}
+        <header className="bg-white shadow-sm p-4 sticky top-0 z-30 border-b border-slate-200">
+          <div className="max-w-2xl mx-auto flex justify-between items-center">
+            <div>
+              <h1 className="font-bold text-slate-800">Ballot Paper</h1>
+              <p className="text-xs text-slate-500">Constituency: Dhaka-10</p>
+            </div>
+            <div className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1">
+              <div className="w-2 h-2 bg-green-600 rounded-full animate-pulse"></div> Verified
+            </div>
+          </div>
+        </header>
+
+        <main className="max-w-2xl mx-auto p-4 space-y-3">
+          <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6 rounded-r-lg">
+            <div className="flex gap-3">
+              <AlertCircle className="text-yellow-600 shrink-0" size={20} />
+              <p className="text-sm text-yellow-800">
+                Select your preferred candidate by tapping their logo. Your choice is private and secure.
+              </p>
+            </div>
+          </div>
+
+          {parties.map((party) => (
+            <div 
+              key={party.id}
+              onClick={() => castVote(party)}
+              className={`relative overflow-hidden bg-white rounded-2xl p-4 flex items-center gap-4 cursor-pointer border-2 transition-all ${
+                selectedParty?.id === party.id 
+                ? 'border-green-500 ring-4 ring-green-500/10' 
+                : 'border-transparent hover:border-slate-300'
+              }`}
+            >
+              <div className={`w-16 h-16 rounded-xl ${party.color} flex items-center justify-center text-4xl shadow-inner`}>
+                {party.symbol}
+              </div>
+              <div className="flex-1">
+                <h3 className="font-bold text-slate-800 text-lg leading-tight">{party.name}</h3>
+                <p className="text-slate-500 text-sm font-medium">{party.symbolTitle}</p>
+              </div>
+              {selectedParty?.id === party.id && (
+                <div className="bg-green-500 text-white rounded-full p-1">
+                  <CheckCircle2 size={24} />
+                </div>
+              )}
+            </div>
+          ))}
+        </main>
+
+        {/* Action Bar */}
+        <div className="fixed bottom-0 left-0 right-0 bg-white border-t p-4 shadow-[0_-4px_10px_rgba(0,0,0,0.05)] z-40">
+          <div className="max-w-2xl mx-auto">
+            {selectedParty ? (
+              <button 
+                disabled={voteConfirmed}
+                onClick={confirmFinalVote}
+                className={`w-full ${voteConfirmed ? 'bg-slate-400' : 'bg-green-600 hover:bg-green-700'} text-white font-bold py-4 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2`}
+              >
+                {voteConfirmed ? (
+                  <>Processing Vote...</>
+                ) : (
+                  <>Cast Vote for {selectedParty.symbolTitle} <CheckCircle2 size={20}/></>
+                )}
+              </button>
+            ) : (
+              <div className="text-center text-slate-400 py-2 font-medium">
+                Please select a candidate to continue
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Success Screen
+  if (step === 'success') {
+    return (
+      <div className="min-h-screen bg-green-600 flex flex-col items-center justify-center p-6 text-white text-center">
+        <div className="bg-white/20 p-8 rounded-full mb-8 animate-bounce">
+          <CheckCircle2 size={80} />
+        </div>
+        <h1 className="text-3xl font-bold mb-4">Vote Cast Successfully!</h1>
+        <p className="text-green-100 text-lg mb-12 max-w-xs mx-auto">
+          Thank you for participating in the democratic process of Bangladesh.
+        </p>
+        
+        <div className="bg-white text-green-700 px-8 py-3 rounded-full font-bold shadow-xl">
+          Slip Number: #2026-BD-{Math.floor(Math.random() * 90000) + 10000}
+        </div>
+        
+        <button 
+          onClick={() => window.location.reload()}
+          className="mt-16 text-green-100 hover:text-white underline font-medium"
+        >
+          Logout & Return to Main
+        </button>
+      </div>
+    );
+  }
+};
+
+export default App;
